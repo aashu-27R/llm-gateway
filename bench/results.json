@@ -1,0 +1,138 @@
+{
+  "router_threshold": 0.35,
+  "router_on_test": {
+    "accuracy": 1.0,
+    "hard_to_small_rate": 0.0,
+    "easy_to_frontier_rate": 0.0
+  },
+  "n": 2000,
+  "workload_mix": {
+    "fresh": 1299,
+    "repeat": 694,
+    "near_miss": 7
+  },
+  "experiments": {
+    "frontier_only": {
+      "requests": 2000,
+      "availability": 1.0,
+      "quality": 0.915,
+      "cost_usd": 4.7091,
+      "cost_per_1k_usd": 2.3545,
+      "p50_ms": 904.25,
+      "p95_ms": 1311.88,
+      "frontier_share": 1.0,
+      "cache_hit_rate": 0.0,
+      "false_cache_hits": 0
+    },
+    "small_only": {
+      "requests": 2000,
+      "availability": 1.0,
+      "quality": 0.798,
+      "cost_usd": 0.4044,
+      "cost_per_1k_usd": 0.2022,
+      "p50_ms": 121.17,
+      "p95_ms": 169.42,
+      "frontier_share": 0.0,
+      "cache_hit_rate": 0.0,
+      "false_cache_hits": 0
+    },
+    "routed": {
+      "requests": 2000,
+      "availability": 1.0,
+      "quality": 0.912,
+      "cost_usd": 2.8218,
+      "cost_per_1k_usd": 1.4109,
+      "p50_ms": 143.48,
+      "p95_ms": 1165.2,
+      "frontier_share": 0.3465,
+      "cache_hit_rate": 0.0,
+      "false_cache_hits": 0
+    },
+    "routed_cache": {
+      "requests": 2000,
+      "availability": 1.0,
+      "quality": 0.9045,
+      "cost_usd": 1.9387,
+      "cost_per_1k_usd": 0.9694,
+      "p50_ms": 109.71,
+      "p95_ms": 1095.72,
+      "frontier_share": 0.3465,
+      "cache_hit_rate": 0.347,
+      "false_cache_hits": 0
+    }
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.9,
+      "quality": 0.8585,
+      "cost_per_1k_usd": 0.9052,
+      "frontier_share": 0.2055
+    },
+    {
+      "threshold": 0.7,
+      "quality": 0.8815,
+      "cost_per_1k_usd": 1.1111,
+      "frontier_share": 0.2625
+    },
+    {
+      "threshold": 0.5,
+      "quality": 0.912,
+      "cost_per_1k_usd": 1.4109,
+      "frontier_share": 0.3465
+    },
+    {
+      "threshold": 0.3,
+      "quality": 0.912,
+      "cost_per_1k_usd": 1.4109,
+      "frontier_share": 0.3465
+    },
+    {
+      "threshold": 0.2,
+      "quality": 0.912,
+      "cost_per_1k_usd": 1.4109,
+      "frontier_share": 0.3465
+    },
+    {
+      "threshold": 0.1,
+      "quality": 0.9115,
+      "cost_per_1k_usd": 1.4127,
+      "frontier_share": 0.3495
+    },
+    {
+      "threshold": 0.05,
+      "quality": 0.9115,
+      "cost_per_1k_usd": 1.4127,
+      "frontier_share": 0.3495
+    }
+  ],
+  "chaos": {
+    "outage_requests": [
+      500,
+      1000
+    ],
+    "no_failover": {
+      "requests": 2000,
+      "availability": 0.8005,
+      "quality": 0.7235,
+      "cost_usd": 1.6117,
+      "cost_per_1k_usd": 0.8059,
+      "p50_ms": 112.69,
+      "p95_ms": 1111.81,
+      "frontier_share": 0.351,
+      "cache_hit_rate": 0.2555,
+      "false_cache_hits": 0
+    },
+    "with_failover": {
+      "requests": 2000,
+      "availability": 1.0,
+      "quality": 0.898,
+      "cost_usd": 1.9152,
+      "cost_per_1k_usd": 0.9576,
+      "p50_ms": 117.06,
+      "p95_ms": 1138.38,
+      "frontier_share": 0.3465,
+      "cache_hit_rate": 0.347,
+      "false_cache_hits": 0
+    }
+  }
+}

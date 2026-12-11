@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Gateway</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --line:#262b36; --text:#e6e8ee; --muted:#8a93a6;
+          --small:#3fb97f; --frontier:#6ea8fe; --bad:#e5534b; --warn:#e0a43a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 ui-sans-serif, system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:16px 24px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:baseline; }
+  header h1 { margin:0; font-size:16px; } #mode { color:var(--warn); font-size:12px; }
+  main { padding:20px 24px; }
+  .tiles { display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:20px; }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px; }
+  .tile .k { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  .tile .v { font-size:22px; font-weight:600; margin-top:4px; font-variant-numeric: tabular-nums; }
+  .bar { display:flex; height:10px; border-radius:5px; overflow:hidden; background:var(--line); margin-top:8px; }
+  .bar div { height:100%; }
+  table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:8px; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); font-size:12.5px; }
+  th { color:var(--muted); font-weight:500; } td { font-variant-numeric: tabular-nums; }
+  .pill { padding:1px 7px; border-radius:10px; font-size:11px; }
+  .small { background:#1d3a2c; color:var(--small); } .frontier { background:#1d2a44; color:var(--frontier); }
+  .err { color:var(--bad); }
+  h2 { font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:22px 0 10px; }
+  .wrap { overflow-x:auto; }
+</style>
+</head>
+<body>
+<header><h1>LLM Gateway</h1><span id="mode"></span></header>
+<main>
+  <div class="tiles" id="tiles"></div>
+  <h2>Circuit breakers</h2><div id="breakers" class="tiles"></div>
+  <h2>Recent requests</h2>
+  <div class="wrap"><table><thead><tr><th>time</th><th>key</th><th>tier</th><th>target</th><th>cache</th>
+    <th>latency ms</th><th>tokens in/out</th><th>cost $</th><th>p(frontier)</th><th>notes</th></tr></thead>
+    <tbody id="rows"></tbody></table></div>
+</main>
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tile = (k, v, extra = "") => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div>${extra}</div>`;
+async function refresh() {
+  const st = await (await fetch("/stats")).json();
+  const s = st.summary;
+  document.getElementById("mode").textContent = st.mode === "demo" ? "DEMO MODE · simulated providers" : "live";
+  if (!s.requests) { document.getElementById("tiles").innerHTML = tile("requests", 0); }
+  else {
+    const small = s.tier_mix.small || 0, front = s.tier_mix.frontier || 0, tot = small + front || 1;
+    document.getElementById("tiles").innerHTML =
+      tile("requests", s.requests) +
+      tile("total cost", "$" + s.total_cost_usd.toFixed(4)) +
+      tile("availability", (s.availability * 100).toFixed(2) + "%") +
+      tile("p95 latency", s.latency_ms.p95 + " ms") +
+      tile("cache hit rate", (s.cache_hit_rate * 100).toFixed(1) + "%") +
+      tile("fallback rate", (s.fallback_rate * 100).toFixed(1) + "%") +
+      tile("tier mix", `${Math.round(small / tot * 100)}% small`,
+           `<div class="bar"><div style="width:${small / tot * 100}%;background:var(--small)"></div>
+            <div style="width:${front / tot * 100}%;background:var(--frontier)"></div></div>`);
+  }
+  document.getElementById("breakers").innerHTML = Object.entries(st.breakers).flatMap(([tier, bs]) =>
+    Object.entries(bs).map(([id, state]) => tile(`${tier} · ${esc(id)}`,
+      `<span style="color:${state === "closed" ? "var(--small)" : "var(--bad)"}">${state}</span>`))).join("");
+  const rows = await (await fetch("/recent?n=40")).json();
+  document.getElementById("rows").innerHTML = rows.map(r => `<tr>
+    <td>${new Date(r.ts * 1000).toLocaleTimeString()}</td><td>${esc(r.api_key)}</td>
+    <td><span class="pill ${r.tier}">${r.tier}</span></td><td>${esc(r.target ?? "—")}</td><td>${esc(r.cache)}</td>
+    <td>${r.latency_ms}</td><td>${r.input_tokens}/${r.output_tokens}</td><td>${r.cost_usd.toFixed(6)}</td>
+    <td>${r.p_frontier ?? ""}</td>
+    <td>${r.error ? `<span class="err">${esc(r.error).slice(0, 60)}</span>` : (r.fallback_used ? "fallback" : "")}
+        ${Object.keys(r.pii_redacted || {}).length ? "PII redacted" : ""}</td></tr>`).join("");
+}
+refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>

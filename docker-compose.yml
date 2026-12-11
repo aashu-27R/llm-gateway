@@ -1,0 +1,21 @@
+# Gateway + a self-hosted small model served by vLLM (needs an NVIDIA GPU).
+# Without a GPU, drop the vllm service and the gateway uses Anthropic for both tiers.
+# The model name is an example: use any instruct model vLLM can serve (check the exact Hugging Face id).
+services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    command: ["--model", "Qwen/Qwen3-4B-Instruct", "--max-model-len", "8192"]
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]
+    ports: ["8001:8000"]
+  gateway:
+    build: .
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      LOCAL_BASE_URL: http://vllm:8000/v1
+      LOCAL_MODEL: Qwen/Qwen3-4B-Instruct
+      BUDGETS: "team-a:5,team-b:20"
+    ports: ["8080:8080"]
+    depends_on: [vllm]

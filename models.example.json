@@ -1,0 +1,6 @@
+{
+  "_note": "Copy to models.json and fill in current per-million-token prices. Used for real cost accounting.",
+  "claude-haiku-5-5":  {"input_per_mtok": 0.0, "output_per_mtok": 0.0},
+  "claude-sonnet-5-5": {"input_per_mtok": 0.0, "output_per_mtok": 0.0},
+  "Qwen/Qwen3-4B-Instruct": {"input_per_mtok": 0.0, "output_per_mtok": 0.0}
+}
